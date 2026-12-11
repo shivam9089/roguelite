@@ -1,4 +1,6 @@
+using System;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace Roguelite
 {
@@ -18,6 +20,12 @@ namespace Roguelite
         float nextFireTime;
 
         public Transform Muzzle => muzzle;
+        public Team Team => team;
+
+        public static event Action<Weapon> AnyFired;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => AnyFired = null;
 
         void Start()
         {
@@ -43,6 +51,7 @@ namespace Roguelite
                 PoolRegistry.Spawn<Projectile>(projectilePrefab, muzzle.position, rotation)
                     .Launch(team, dmg, projectileSpeed, pierce);
             }
+            AnyFired?.Invoke(this);
             return true;
         }
     }

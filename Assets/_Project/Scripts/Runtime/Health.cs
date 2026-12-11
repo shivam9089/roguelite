@@ -22,6 +22,12 @@ namespace Roguelite
         public event Action<float> Damaged;
         public event Action<Health> Died;
 
+        /// <summary>Raised for every Health in the game; handy for audio, damage numbers and stats.</summary>
+        public static event Action<Health, float> AnyDamaged;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => AnyDamaged = null;
+
         float maxOverride;
         float lastHitTime = float.NegativeInfinity;
 
@@ -56,6 +62,7 @@ namespace Roguelite
             lastHitTime = Time.time;
             Current = Mathf.Max(0f, Current - amount);
             Damaged?.Invoke(amount);
+            AnyDamaged?.Invoke(this, amount);
             if (IsDead) Died?.Invoke(this);
             return true;
         }

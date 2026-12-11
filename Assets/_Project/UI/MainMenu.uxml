@@ -1,0 +1,16 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Game.uss" />
+    <ui:VisualElement class="overlay">
+        <ui:Label class="title" text="ARENA" style="font-size: 120px;" />
+        <ui:Label class="subtitle accent" text="SURVIVE THE WAVES" style="font-size: 30px; margin-bottom: 48px;" />
+        <ui:Button name="play-button" class="btn btn--primary" text="Play" />
+        <ui:Button name="quit-button" class="btn" text="Quit" />
+        <ui:VisualElement class="volume-row">
+            <ui:Label text="Volume" />
+            <ui:Slider name="volume-slider" low-value="0" high-value="1" value="0.8" />
+        </ui:VisualElement>
+        <ui:Label name="best-label" class="stats-line" text="" style="margin-top: 40px;" />
+        <ui:Label name="stats-label" class="best-line" text="" />
+        <ui:Label class="best-line" text="WASD move · Mouse aim · Click shoot · Space dash · Esc pause" style="margin-top: 20px;" />
+    </ui:VisualElement>
+</ui:UXML>

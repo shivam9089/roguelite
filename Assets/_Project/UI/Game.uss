@@ -1,0 +1,75 @@
+/* ---------- Shared ---------- */
+.root { flex-grow: 1; }
+.hidden { display: none; }
+
+.overlay {
+    position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgba(5, 7, 12, 0.78);
+    align-items: center; justify-content: center;
+}
+.panel {
+    background-color: rgb(22, 26, 36);
+    border-radius: 14px; border-width: 2px; border-color: rgb(52, 60, 80);
+    padding: 36px 56px; align-items: center; min-width: 520px;
+}
+.title { font-size: 64px; -unity-font-style: bold; color: rgb(240, 244, 255); margin-bottom: 8px; -unity-text-align: middle-center; }
+.subtitle { font-size: 26px; color: rgb(150, 160, 185); margin-bottom: 26px; -unity-text-align: middle-center; }
+.accent { color: rgb(70, 210, 255); }
+
+.btn {
+    width: 340px; height: 64px; margin: 8px 0;
+    font-size: 26px; -unity-font-style: bold; color: rgb(235, 240, 255);
+    background-color: rgb(40, 48, 66);
+    border-radius: 10px; border-width: 2px; border-color: rgb(60, 72, 98);
+    transition-duration: 0.12s; transition-property: scale, background-color, border-color;
+}
+.btn:hover { background-color: rgb(52, 64, 90); border-color: rgb(70, 210, 255); scale: 1.04 1.04; }
+.btn:active { scale: 0.97 0.97; }
+.btn--primary { background-color: rgb(25, 140, 190); border-color: rgb(70, 210, 255); }
+.btn--primary:hover { background-color: rgb(35, 165, 220); }
+
+.volume-row { flex-direction: row; align-items: center; margin-top: 18px; width: 340px; }
+.volume-row > Label { font-size: 22px; color: rgb(150, 160, 185); margin-right: 12px; }
+.volume-row > Slider { flex-grow: 1; }
+
+/* ---------- HUD ---------- */
+.hud { position: absolute; left: 0; top: 0; right: 0; flex-direction: row; justify-content: space-between; padding: 24px 32px; }
+.hud-left { width: 420px; }
+.hud-right { align-items: flex-end; }
+
+.health-bar { height: 34px; background-color: rgba(10, 12, 18, 0.85); border-radius: 8px; border-width: 2px; border-color: rgb(52, 60, 80); overflow: hidden; }
+.health-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background-color: rgb(60, 205, 120); transition-duration: 0.15s; transition-property: width; }
+.health-fill--low { background-color: rgb(235, 70, 80); }
+.health-text { position: absolute; left: 0; right: 0; top: 0; bottom: 0; -unity-text-align: middle-center; font-size: 20px; -unity-font-style: bold; color: white; }
+
+.dash-bar { height: 10px; margin-top: 8px; width: 200px; background-color: rgba(10, 12, 18, 0.85); border-radius: 5px; overflow: hidden; }
+.dash-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background-color: rgb(90, 110, 140); }
+.dash-fill--ready { background-color: rgb(70, 210, 255); }
+
+.hud-wave { font-size: 38px; -unity-font-style: bold; color: rgb(240, 244, 255); -unity-text-align: middle-right; }
+.hud-stat { font-size: 24px; color: rgb(170, 180, 205); -unity-text-align: middle-right; }
+
+.wave-banner-group { position: absolute; left: 0; right: 0; top: 18%; align-items: center; }
+.wave-banner { font-size: 88px; -unity-font-style: bold; color: rgb(240, 244, 255); -unity-text-align: middle-center; text-shadow: 0 4px 12px rgba(0,0,0,0.8); }
+.wave-banner-sub { font-size: 28px; color: rgb(170, 180, 205); -unity-text-align: middle-center; }
+
+/* ---------- Upgrade cards ---------- */
+.cards { flex-direction: row; justify-content: center; }
+.card {
+    width: 320px; height: 380px; margin: 0 16px; padding: 24px;
+    flex-direction: column; align-items: center; justify-content: flex-start;
+    background-color: rgb(26, 31, 44);
+    border-radius: 16px; border-width: 3px; border-color: rgb(60, 72, 98);
+    transition-duration: 0.12s; transition-property: scale, border-color, translate;
+}
+.card:hover { scale: 1.05 1.05; border-color: rgb(70, 210, 255); translate: 0 -8px; }
+.card--rare { border-color: rgb(200, 160, 60); }
+.card--rare:hover { border-color: rgb(255, 205, 80); }
+.card__key { font-size: 22px; color: rgb(110, 120, 150); border-radius: 18px; border-width: 2px; border-color: rgb(80, 90, 115); width: 40px; height: 40px; -unity-text-align: middle-center; margin-bottom: 24px; }
+.card__title { font-size: 32px; -unity-font-style: bold; color: rgb(240, 244, 255); white-space: normal; -unity-text-align: middle-center; margin-bottom: 18px; }
+.card__body { font-size: 24px; color: rgb(170, 180, 205); white-space: normal; -unity-text-align: middle-center; flex-grow: 1; }
+.card__footer { font-size: 20px; color: rgb(200, 160, 60); -unity-font-style: bold; }
+
+.new-best { font-size: 34px; -unity-font-style: bold; color: rgb(255, 205, 80); margin-bottom: 12px; }
+.stats-line { font-size: 26px; color: rgb(220, 226, 240); margin-bottom: 6px; -unity-text-align: middle-center; }
+.best-line { font-size: 22px; color: rgb(150, 160, 185); margin-bottom: 24px; -unity-text-align: middle-center; }

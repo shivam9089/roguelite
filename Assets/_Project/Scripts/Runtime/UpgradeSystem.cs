@@ -22,6 +22,7 @@ namespace Roguelite
         public int TotalPicked { get; private set; }
 
         public event Action OfferChanged;
+        public event Action<UpgradeDefinition> Picked;
 
         void OnEnable() => waveDirector.WaveCompleted += OnWaveCompleted;
 
@@ -53,6 +54,7 @@ namespace Roguelite
             stacks.TryGetValue(upgrade, out int owned);
             stacks[upgrade] = owned + 1;
             TotalPicked++;
+            Picked?.Invoke(upgrade);
 
             currentOffer.Clear();
             Time.timeScale = 1f;

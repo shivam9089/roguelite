@@ -1,55 +1,97 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 namespace Roguelite
 {
-    /// <summary>Tracks the run (time survived, kills) and handles restart. Placeholder HUD until the UI pass in week 5.</summary>
+    /// <summary>Owns the run: stats, pause, game over (records the run to the save file), restart and quit.</summary>
     public class GameSession : MonoBehaviour
     {
+        public const string MenuScene = "MainMenu";
+
         [SerializeField] Health player;
         [SerializeField] WaveDirector waveDirector;
+        [SerializeField] UpgradeSystem upgradeSystem;
 
         public int Kills { get; private set; }
         public float TimeSurvived { get; private set; }
-        public bool IsGameOver => player != null && player.IsDead;
+        public bool IsGameOver { get; private set; }
+        public bool IsPaused { get; private set; }
+        public bool IsNewBest { get; private set; }
+        public int WaveReached => waveDirector.WaveNumber;
 
-        GUIStyle style, centerStyle, bigStyle;
+        public event Action GameOver;
+        public event Action<bool> PauseChanged;
 
-        void OnEnable() => Enemy.Killed += OnEnemyKilled;
-        void OnDisable() => Enemy.Killed -= OnEnemyKilled;
+        InputAction pauseAction, restartAction;
+
+        void Awake()
+        {
+            pauseAction = new InputAction("Pause", InputActionType.Button, "<Keyboard>/escape");
+            pauseAction.AddBinding("<Gamepad>/start");
+            restartAction = new InputAction("Restart", InputActionType.Button, "<Keyboard>/r");
+            player.Died += OnPlayerDied;
+        }
+
+        void OnEnable()
+        {
+            Enemy.Killed += OnEnemyKilled;
+            pauseAction.Enable();
+            restartAction.Enable();
+        }
+
+        void OnDisable()
+        {
+            Enemy.Killed -= OnEnemyKilled;
+            pauseAction.Disable();
+            restartAction.Disable();
+        }
+
+        void OnDestroy()
+        {
+            pauseAction.Dispose();
+            restartAction.Dispose();
+            if (IsPaused) Time.timeScale = 1f;
+        }
 
         void OnEnemyKilled(Enemy _) => Kills++;
 
         void Update()
         {
-            if (!IsGameOver) { TimeSurvived += Time.deltaTime; return; }
-
-            var keyboard = Keyboard.current;
-            var gamepad = Gamepad.current;
-            if ((keyboard != null && keyboard.rKey.wasPressedThisFrame) ||
-                (gamepad != null && gamepad.startButton.wasPressedThisFrame))
+            if (IsGameOver)
             {
-                Time.timeScale = 1f;
-                SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+                if (restartAction.WasPressedThisFrame()) Restart();
+                return;
             }
+            TimeSurvived += Time.deltaTime;
+            if (pauseAction.WasPressedThisFrame()) TogglePause();
         }
 
-        void OnGUI()
+        public void TogglePause()
         {
-            style ??= new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold };
-            centerStyle ??= new GUIStyle(style) { fontSize = 34, alignment = TextAnchor.MiddleCenter };
-            bigStyle ??= new GUIStyle(style) { fontSize = 48, alignment = TextAnchor.MiddleCenter };
+            if (IsGameOver || upgradeSystem.IsOffering) return;
+            IsPaused = !IsPaused;
+            Time.timeScale = IsPaused ? 0f : 1f;
+            if (!IsPaused) SaveSystem.Save(); // persist settings changed in the pause menu
+            PauseChanged?.Invoke(IsPaused);
+        }
 
-            if (player != null)
-                GUI.Label(new Rect(20, 15, 900, 40), $"HP {Mathf.CeilToInt(player.Current)}/{Mathf.CeilToInt(player.Max)}   Wave {waveDirector.WaveNumber}   Kills {Kills}   Time {TimeSurvived:0.0}s", style);
-            GUI.Label(new Rect(20, 45, 900, 40), "WASD move · Mouse aim · LMB shoot · Space dash", style);
+        void OnPlayerDied(Health _)
+        {
+            IsGameOver = true;
+            IsNewBest = SaveSystem.RecordRun(WaveReached, Kills, TimeSurvived);
+            GameOver?.Invoke();
+        }
 
-            if (waveDirector.IntermissionRemaining > 0f && !IsGameOver)
-                GUI.Label(new Rect(0, 80, Screen.width, 60), $"Wave {waveDirector.WaveNumber} in {waveDirector.IntermissionRemaining:0.0}", centerStyle);
+        public void Restart() => LoadScene(SceneManager.GetActiveScene().name);
+        public void QuitToMenu() => LoadScene(MenuScene);
 
-            if (IsGameOver)
-                GUI.Label(new Rect(0, 0, Screen.width, Screen.height), $"GAME OVER\nReached wave {waveDirector.WaveNumber} · {Kills} kills\nPress R to restart", bigStyle);
+        static void LoadScene(string scene)
+        {
+            Time.timeScale = 1f;
+            SaveSystem.Save();
+            SceneManager.LoadScene(scene);
         }
     }
 }

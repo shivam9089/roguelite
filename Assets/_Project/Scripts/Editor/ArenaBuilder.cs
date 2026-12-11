@@ -7,6 +7,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Rendering;
+using UnityEngine.UIElements;
 using Object = UnityEngine.Object;
 
 namespace Roguelite.EditorTools
@@ -26,7 +27,12 @@ namespace Roguelite.EditorTools
         const string ScenesDir = Root + "/Scenes";
         const string DataDir = Root + "/Data";
         const string UpgradesDir = DataDir + "/Upgrades";
+        const string UiDir = Root + "/UI";
+        const string AudioDir = Root + "/Audio";
         public const string ScenePath = ScenesDir + "/Arena.unity";
+        public const string MenuScenePath = ScenesDir + "/MainMenu.unity";
+        const string PanelSettingsPath = UiDir + "/PanelSettings.asset";
+        const string SoundLibraryPath = DataDir + "/SoundLibrary.asset";
         const string NavMeshPath = ScenesDir + "/Arena_NavMesh.asset";
         const string WavesPath = DataDir + "/WaveSequence.asset";
         const float ArenaHalfSize = 15f;
@@ -91,6 +97,10 @@ namespace Roguelite.EditorTools
             var waves = AssetDatabase.LoadAssetAtPath<WaveSequence>(WavesPath);
             if (forceAll || waves == null) waves = CreateWaveSequence();
             var upgrades = CreateUpgrades(forceAll);
+            var panelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
+            if (forceAll || panelSettings == null) panelSettings = CreatePanelSettings();
+            var soundLibrary = AssetDatabase.LoadAssetAtPath<SoundLibrary>(SoundLibraryPath);
+            if (forceAll || soundLibrary == null) soundLibrary = CreateSoundLibrary();
 
             // ---------- Scene ----------
             var light = new GameObject("Directional Light").AddComponent<Light>();
@@ -130,21 +140,71 @@ namespace Roguelite.EditorTools
             Set(upgradeSystem, "waveDirector", director);
             Set(upgradeSystem, "playerStats", player.GetComponent<PlayerStats>());
             SetList(upgradeSystem, "upgrades", upgrades);
-            Set(game.AddComponent<UpgradeScreen>(), "upgradeSystem", upgradeSystem);
 
             var session = game.AddComponent<GameSession>();
             Set(session, "player", playerHealth);
             Set(session, "waveDirector", director);
+            Set(session, "upgradeSystem", upgradeSystem);
+
+            var playerController = player.GetComponent<PlayerController>();
+            var gameAudio = game.AddComponent<GameAudio>();
+            Set(gameAudio, "session", session);
+            Set(gameAudio, "waveDirector", director);
+            Set(gameAudio, "upgradeSystem", upgradeSystem);
+            Set(gameAudio, "player", playerController);
+            CreateAudioManager(soundLibrary);
+
+            var hud = CreateUIDocument("HUD", panelSettings, $"{UiDir}/Game.uxml").AddComponent<GameHud>();
+            Set(hud, "session", session);
+            Set(hud, "waveDirector", director);
+            Set(hud, "upgradeSystem", upgradeSystem);
+            Set(hud, "player", playerController);
 
             BakeNavMesh(arena);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+
+            BuildMenuScene();
+            EditorBuildSettings.scenes = new[]
+            {
+                new EditorBuildSettingsScene(MenuScenePath, true),
+                new EditorBuildSettingsScene(ScenePath, true),
+            };
             AssetDatabase.SaveAssets();
             Debug.Log($"[ArenaBuilder] Built {ScenePath} (forceAll={forceAll})");
         }
 
         // ---------------------------------------------------------------- Scene pieces
+
+        static void BuildMenuScene()
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            // Reload after NewScene (see note in Build).
+            var panelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
+            var soundLibrary = AssetDatabase.LoadAssetAtPath<SoundLibrary>(SoundLibraryPath);
+            var cam = new GameObject("Main Camera") { tag = "MainCamera" }.AddComponent<Camera>();
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.07f, 0.08f, 0.1f);
+            cam.gameObject.AddComponent<AudioListener>();
+            CreateAudioManager(soundLibrary);
+            CreateUIDocument("Main Menu", panelSettings, $"{UiDir}/MainMenu.uxml").AddComponent<MainMenuController>();
+            EditorSceneManager.SaveScene(scene, MenuScenePath);
+        }
+
+        static GameObject CreateUIDocument(string name, PanelSettings panelSettings, string uxmlPath)
+        {
+            var go = new GameObject(name);
+            var doc = go.AddComponent<UIDocument>();
+            doc.panelSettings = panelSettings;
+            doc.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(uxmlPath)
+                ?? throw new FileNotFoundException(uxmlPath);
+            return go;
+        }
+
+        static void CreateAudioManager(SoundLibrary library)
+        {
+            Set(new GameObject("Audio Manager").AddComponent<AudioManager>(), "library", library);
+        }
 
         static GameObject BuildArena()
         {
@@ -358,6 +418,42 @@ namespace Roguelite.EditorTools
                 result[i] = SaveAsset(upgrade, path);
             }
             return result;
+        }
+
+        static PanelSettings CreatePanelSettings()
+        {
+            var settings = ScriptableObject.CreateInstance<PanelSettings>();
+            settings.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>($"{UiDir}/RuntimeTheme.tss");
+            settings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            settings.referenceResolution = new Vector2Int(1920, 1080);
+            settings.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
+            settings.match = 0.5f;
+            return SaveAsset(settings, PanelSettingsPath);
+        }
+
+        static SoundLibrary CreateSoundLibrary()
+        {
+            var specs = new (SoundId id, string file, float volume, float pitch, float interval)[]
+            {
+                (SoundId.Shoot, "shoot", 0.35f, 0.08f, 0.05f),
+                (SoundId.EnemyShoot, "enemy_shoot", 0.5f, 0.08f, 0.05f),
+                (SoundId.Hit, "hit", 0.5f, 0.12f, 0.04f),
+                (SoundId.EnemyDeath, "enemy_death", 0.6f, 0.1f, 0.04f),
+                (SoundId.PlayerHurt, "player_hurt", 0.8f, 0.05f, 0.1f),
+                (SoundId.Dash, "dash", 0.5f, 0.05f, 0.1f),
+                (SoundId.WaveStart, "wave_start", 0.6f, 0f, 0.5f),
+                (SoundId.Upgrade, "upgrade", 0.7f, 0f, 0.2f),
+                (SoundId.UiClick, "ui_click", 0.6f, 0.05f, 0.03f),
+                (SoundId.GameOver, "game_over", 0.8f, 0f, 1f),
+            };
+            var library = ScriptableObject.CreateInstance<SoundLibrary>();
+            foreach (var s in specs)
+            {
+                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"{AudioDir}/{s.file}.wav")
+                    ?? throw new FileNotFoundException($"Missing {s.file}.wav - run: python3 Tools/generate_sfx.py");
+                library.sounds.Add(new SoundEntry { id = s.id, clips = new[] { clip }, volume = s.volume, pitchVariance = s.pitch, minInterval = s.interval });
+            }
+            return SaveAsset(library, SoundLibraryPath);
         }
 
         // ---------------------------------------------------------------- Helpers

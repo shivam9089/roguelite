@@ -1,0 +1,58 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Game.uss" />
+    <ui:VisualElement name="root" class="root" picking-mode="Ignore">
+
+        <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
+            <ui:VisualElement class="hud-left" picking-mode="Ignore">
+                <ui:VisualElement class="health-bar" picking-mode="Ignore">
+                    <ui:VisualElement name="health-fill" class="health-fill" picking-mode="Ignore" />
+                    <ui:Label name="health-text" class="health-text" text="100 / 100" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement class="dash-bar" picking-mode="Ignore">
+                    <ui:VisualElement name="dash-fill" class="dash-fill" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="hud-right" picking-mode="Ignore">
+                <ui:Label name="wave-label" class="hud-wave" text="WAVE 1" picking-mode="Ignore" />
+                <ui:Label name="kills-label" class="hud-stat" text="0 kills" picking-mode="Ignore" />
+                <ui:Label name="time-label" class="hud-stat" text="0:00" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="wave-banner-group" picking-mode="Ignore">
+            <ui:Label name="wave-banner" class="wave-banner hidden" text="WAVE 1" picking-mode="Ignore" />
+            <ui:Label name="wave-banner-sub" class="wave-banner-sub hidden" text="" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="upgrade-panel" class="overlay hidden">
+            <ui:Label class="title" text="CHOOSE AN UPGRADE" />
+            <ui:Label class="subtitle" text="Click a card or press 1, 2, 3" />
+            <ui:VisualElement name="upgrade-cards" class="cards" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="pause-panel" class="overlay hidden">
+            <ui:VisualElement class="panel">
+                <ui:Label class="title" text="PAUSED" />
+                <ui:Button name="resume-button" class="btn btn--primary" text="Resume" />
+                <ui:Button name="pause-restart-button" class="btn" text="Restart" />
+                <ui:Button name="pause-menu-button" class="btn" text="Main Menu" />
+                <ui:VisualElement class="volume-row">
+                    <ui:Label text="Volume" />
+                    <ui:Slider name="volume-slider" low-value="0" high-value="1" value="0.8" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="gameover-panel" class="overlay hidden">
+            <ui:VisualElement class="panel">
+                <ui:Label class="title" text="GAME OVER" />
+                <ui:Label name="new-best" class="new-best hidden" text="NEW BEST!" />
+                <ui:Label name="gameover-stats" class="stats-line" text="" />
+                <ui:Label name="gameover-best" class="best-line" text="" />
+                <ui:Button name="gameover-restart-button" class="btn btn--primary" text="Play Again  (R)" />
+                <ui:Button name="gameover-menu-button" class="btn" text="Main Menu" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+    </ui:VisualElement>
+</ui:UXML>

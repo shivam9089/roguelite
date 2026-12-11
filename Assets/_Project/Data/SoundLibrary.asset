@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72c94679b0dfe4cfbb7adfc3c26545c3, type: 3}
+  m_Name: SoundLibrary
+  m_EditorClassIdentifier: Roguelite.Runtime::Roguelite.SoundLibrary
+  sounds:
+  - id: 0
+    clips:
+    - {fileID: 8300000, guid: aa6374b76f5e7466e92eebdc800b0fd3, type: 3}
+    volume: 0.35
+    pitchVariance: 0.08
+    minInterval: 0.05
+  - id: 1
+    clips:
+    - {fileID: 8300000, guid: 546a1a23fbbb640078296868a9fb7dfd, type: 3}
+    volume: 0.5
+    pitchVariance: 0.08
+    minInterval: 0.05
+  - id: 2
+    clips:
+    - {fileID: 8300000, guid: 2ef24e539be4d43b18fa44a6490b0535, type: 3}
+    volume: 0.5
+    pitchVariance: 0.12
+    minInterval: 0.04
+  - id: 3
+    clips:
+    - {fileID: 8300000, guid: ecf17aa9a97d74b059f3a4a0f8284415, type: 3}
+    volume: 0.6
+    pitchVariance: 0.1
+    minInterval: 0.04
+  - id: 4
+    clips:
+    - {fileID: 8300000, guid: eddbad6332da046cdb19bb993ee2e093, type: 3}
+    volume: 0.8
+    pitchVariance: 0.05
+    minInterval: 0.1
+  - id: 5
+    clips:
+    - {fileID: 8300000, guid: 08a62ef2083b24fd3b62c117180b5a07, type: 3}
+    volume: 0.5
+    pitchVariance: 0.05
+    minInterval: 0.1
+  - id: 6
+    clips:
+    - {fileID: 8300000, guid: fef11a3ad55b04279b15b55e9453bedb, type: 3}
+    volume: 0.6
+    pitchVariance: 0
+    minInterval: 0.5
+  - id: 7
+    clips:
+    - {fileID: 8300000, guid: ba39229aa06cd4ca5899805e222ba4af, type: 3}
+    volume: 0.7
+    pitchVariance: 0
+    minInterval: 0.2
+  - id: 8
+    clips:
+    - {fileID: 8300000, guid: 6f2b9a07e706643e5afe23727a80b030, type: 3}
+    volume: 0.6
+    pitchVariance: 0.05
+    minInterval: 0.03
+  - id: 9
+    clips:
+    - {fileID: 8300000, guid: 3d32c21de3fe64a1fa5896a738da0fee, type: 3}
+    volume: 0.8
+    pitchVariance: 0
+    minInterval: 1

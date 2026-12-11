@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -29,8 +30,11 @@ namespace Roguelite
         Vector3 dashDirection;
         float dashEndTime, nextDashTime, verticalSpeed;
 
+        public event Action Dashed;
+
         public bool IsDashing => Time.time < dashEndTime;
         public float DashCooldownRemaining => Mathf.Max(0f, nextDashTime - Time.time);
+        public float DashCooldownTotal => dashCooldown * (stats != null ? stats.DashCooldownMultiplier : 1f);
 
         void Awake()
         {
@@ -88,6 +92,7 @@ namespace Roguelite
                 dashDirection = desired.sqrMagnitude > 0.01f ? desired.normalized : transform.forward;
                 dashEndTime = Time.time + dashDuration;
                 nextDashTime = Time.time + dashCooldown * (stats != null ? stats.DashCooldownMultiplier : 1f);
+                Dashed?.Invoke();
             }
 
             health.IsInvulnerable = IsDashing; // i-frames while dashing
