@@ -22,6 +22,7 @@ namespace Roguelite
 
         CharacterController controller;
         Health health;
+        PlayerStats stats;
         InputAction moveAction, lookAction, fireAction, dashAction;
 
         Vector3 velocity;
@@ -35,6 +36,7 @@ namespace Roguelite
         {
             controller = GetComponent<CharacterController>();
             health = GetComponent<Health>();
+            stats = GetComponent<PlayerStats>();
             if (aimCamera == null) aimCamera = Camera.main;
 
             moveAction = new InputAction("Move", InputActionType.Value);
@@ -76,14 +78,16 @@ namespace Roguelite
 
         void Update()
         {
+            if (Time.timeScale == 0f) return; // paused (upgrade screen)
+
             Vector2 moveInput = Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f);
-            Vector3 desired = new Vector3(moveInput.x, 0f, moveInput.y) * moveSpeed;
+            Vector3 desired = new Vector3(moveInput.x, 0f, moveInput.y) * (moveSpeed * (stats != null ? stats.MoveSpeedMultiplier : 1f));
 
             if (dashAction.WasPressedThisFrame() && Time.time >= nextDashTime)
             {
                 dashDirection = desired.sqrMagnitude > 0.01f ? desired.normalized : transform.forward;
                 dashEndTime = Time.time + dashDuration;
-                nextDashTime = Time.time + dashCooldown;
+                nextDashTime = Time.time + dashCooldown * (stats != null ? stats.DashCooldownMultiplier : 1f);
             }
 
             health.IsInvulnerable = IsDashing; // i-frames while dashing

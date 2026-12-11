@@ -156,7 +156,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 1e085e38869c64c06b2dd57c3fff9af5, type: 2}
+  - {fileID: 2100000, guid: dfda28b7511c24ca3924e64079c29100, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -190,11 +190,11 @@ GameObject:
   m_Component:
   - component: {fileID: 1481525958767184549}
   - component: {fileID: 2969073909608278948}
-  - component: {fileID: 104859342227023917}
+  - component: {fileID: 2099620801489864183}
   - component: {fileID: 3443586747505218672}
   - component: {fileID: 4887281996439570051}
   - component: {fileID: 998442424072192711}
-  - component: {fileID: 7232855350072689871}
+  - component: {fileID: 4877707746131880605}
   m_Layer: 0
   m_Name: Enemy_Chaser
   m_TagString: Untagged
@@ -242,33 +242,28 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0, y: 1, z: 0}
---- !u!54 &104859342227023917
-Rigidbody:
+--- !u!195 &2099620801489864183
+NavMeshAgent:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8208134009844026658}
-  serializedVersion: 5
-  m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 0
-  m_IsKinematic: 1
-  m_Interpolate: 1
-  m_Constraints: 0
-  m_CollisionDetection: 0
+  m_Enabled: 1
+  m_AgentTypeID: 0
+  m_Radius: 0.5
+  m_Speed: 3.8
+  m_Acceleration: 30
+  avoidancePriority: 50
+  m_AngularSpeed: 720
+  m_StoppingDistance: 0.66
+  m_AutoTraverseOffMeshLink: 1
+  m_AutoBraking: 1
+  m_AutoRepath: 1
+  m_Height: 2
+  m_BaseOffset: 0
+  m_WalkableMask: 4294967295
+  m_ObstacleAvoidanceType: 2
 --- !u!114 &3443586747505218672
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -310,7 +305,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Roguelite.Runtime::Roguelite.HitFlash
   flashColor: {r: 1, g: 1, b: 1, a: 1}
   duration: 0.08
---- !u!114 &7232855350072689871
+--- !u!114 &4877707746131880605
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -319,11 +314,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 8208134009844026658}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 103d9e060a33d4ebd9cf38b4545bf481, type: 3}
+  m_Script: {fileID: 11500000, guid: 0e68855d72b3e45a2822efac2e4fb109, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Roguelite.Runtime::Roguelite.EnemyChaser
-  moveSpeed: 3.5
+  m_EditorClassIdentifier: Roguelite.Runtime::Roguelite.Enemy
   contactDamage: 10
   contactRange: 1.1
-  separationRadius: 1.2
-  separationStrength: 2.5
+  weapon: {fileID: 0}
+  attackRange: 9
+  retreatRange: 4
+  repathInterval: 0.25
+  turnSpeed: 540

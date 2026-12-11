@@ -5,20 +5,21 @@ namespace Roguelite
     [RequireComponent(typeof(Poolable))]
     public class Projectile : MonoBehaviour
     {
-        [SerializeField] float speed = 28f;
         [SerializeField] float lifetime = 1.5f;
 
         Poolable poolable;
         Team team;
-        float damage;
-        float expiresAt;
+        float damage, speed, expiresAt;
+        int pierceRemaining;
 
         void Awake() => poolable = GetComponent<Poolable>();
 
-        public void Launch(Team owner, float dmg)
+        public void Launch(Team owner, float dmg, float projectileSpeed, int pierce = 0)
         {
             team = owner;
             damage = dmg;
+            speed = projectileSpeed;
+            pierceRemaining = pierce;
             expiresAt = Time.time + lifetime;
         }
 
@@ -36,6 +37,7 @@ namespace Roguelite
             {
                 if (target.Team == team) return;
                 target.TakeDamage(damage);
+                if (pierceRemaining-- > 0) return; // keep flying through
             }
             poolable.Release();
         }

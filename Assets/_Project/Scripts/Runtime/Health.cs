@@ -14,7 +14,7 @@ namespace Roguelite
         [SerializeField, Min(0)] float invulnerableTime;
 
         public Team Team => team;
-        public float Max => maxHealth;
+        public float Max => maxOverride > 0f ? maxOverride : maxHealth;
         public float Current { get; private set; }
         public bool IsDead => Current <= 0f;
         public bool IsInvulnerable { get; set; }
@@ -22,14 +22,29 @@ namespace Roguelite
         public event Action<float> Damaged;
         public event Action<Health> Died;
 
+        float maxOverride;
         float lastHitTime = float.NegativeInfinity;
 
         void OnEnable() => ResetHealth();
 
+        /// <summary>Back to the prefab's max health, fully healed.</summary>
         public void ResetHealth()
         {
+            maxOverride = 0f;
             Current = maxHealth;
             lastHitTime = float.NegativeInfinity;
+        }
+
+        public void SetMaxHealth(float newMax, bool refill)
+        {
+            maxOverride = Mathf.Max(1f, newMax);
+            Current = refill ? Max : Mathf.Min(Current, Max);
+        }
+
+        public void Heal(float amount)
+        {
+            if (IsDead || amount <= 0f) return;
+            Current = Mathf.Min(Max, Current + amount);
         }
 
         /// <returns>True if the damage was applied.</returns>

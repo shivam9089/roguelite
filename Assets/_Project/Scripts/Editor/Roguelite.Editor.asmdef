@@ -1,7 +1,7 @@
 {
   "name": "Roguelite.Editor",
   "rootNamespace": "Roguelite.EditorTools",
-  "references": ["Roguelite.Runtime"],
+  "references": ["Roguelite.Runtime", "Unity.AI.Navigation"],
   "includePlatforms": ["Editor"],
   "autoReferenced": false
 }

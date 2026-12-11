@@ -166,5 +166,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4c245698e6a3a44e4ade9365f298afc6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Roguelite.Runtime::Roguelite.Projectile
-  speed: 28
-  lifetime: 1.5
+  lifetime: 2

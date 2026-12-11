@@ -45,11 +45,25 @@ namespace Roguelite.Tests
         }
 
         [Test]
-        public void ResetHealth_RestoresMax()
+        public void ResetHealth_RestoresPrefabMax()
         {
+            health.SetMaxHealth(90f, refill: true);
             health.TakeDamage(25f);
             health.ResetHealth();
-            Assert.AreEqual(health.Max, health.Current);
+            Assert.AreEqual(30f, health.Max);
+            Assert.AreEqual(30f, health.Current);
+        }
+
+        [Test]
+        public void Heal_ClampsToMax_AndDoesNotReviveDead()
+        {
+            health.TakeDamage(20f);
+            health.Heal(100f);
+            Assert.AreEqual(30f, health.Current);
+
+            health.TakeDamage(100f);
+            health.Heal(10f);
+            Assert.IsTrue(health.IsDead);
         }
     }
 }
