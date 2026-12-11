@@ -28,6 +28,10 @@ namespace Roguelite
             var volume = root.Q<Slider>("volume-slider");
             volume.value = AudioManager.Volume;
             volume.RegisterValueChangedCallback(e => AudioManager.Volume = e.newValue);
+
+            var shake = root.Q<Toggle>("shake-toggle");
+            shake.value = save.screenShake;
+            shake.RegisterValueChangedCallback(e => SaveSystem.Data.screenShake = e.newValue);
         }
 
         public void Play()

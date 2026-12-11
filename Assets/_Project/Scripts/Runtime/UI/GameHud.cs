@@ -53,6 +53,9 @@ namespace Roguelite
 
             volumeSlider.value = AudioManager.Volume;
             volumeSlider.RegisterValueChangedCallback(e => AudioManager.Volume = e.newValue);
+            var shakeToggle = root.Q<Toggle>("shake-toggle");
+            shakeToggle.value = SaveSystem.Data.screenShake;
+            shakeToggle.RegisterValueChangedCallback(e => SaveSystem.Data.screenShake = e.newValue);
 
             upgradeSystem.OfferChanged += RefreshUpgrades;
             session.PauseChanged += OnPauseChanged;

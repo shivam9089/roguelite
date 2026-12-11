@@ -1,6 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="Game.uss" />
     <ui:VisualElement name="root" class="root" picking-mode="Ignore">
+        <ui:VisualElement name="damage-layer" class="damage-layer" picking-mode="Ignore" />
 
         <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
             <ui:VisualElement class="hud-left" picking-mode="Ignore">
@@ -39,6 +40,10 @@
                 <ui:VisualElement class="volume-row">
                     <ui:Label text="Volume" />
                     <ui:Slider name="volume-slider" low-value="0" high-value="1" value="0.8" />
+                </ui:VisualElement>
+                <ui:VisualElement class="volume-row">
+                    <ui:Label text="Screen shake" />
+                    <ui:Toggle name="shake-toggle" value="true" />
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

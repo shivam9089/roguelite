@@ -16,6 +16,7 @@ namespace Roguelite
         public int totalRuns;
         public int totalKills;
         public float masterVolume = 0.8f;
+        public bool screenShake = true;
     }
 
     /// <summary>

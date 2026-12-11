@@ -9,6 +9,10 @@
             <ui:Label text="Volume" />
             <ui:Slider name="volume-slider" low-value="0" high-value="1" value="0.8" />
         </ui:VisualElement>
+        <ui:VisualElement class="volume-row">
+            <ui:Label text="Screen shake" />
+            <ui:Toggle name="shake-toggle" value="true" />
+        </ui:VisualElement>
         <ui:Label name="best-label" class="stats-line" text="" style="margin-top: 40px;" />
         <ui:Label name="stats-label" class="best-line" text="" />
         <ui:Label class="best-line" text="WASD move · Mouse aim · Click shoot · Space dash · Esc pause" style="margin-top: 20px;" />

@@ -1,5 +1,4 @@
 using System.Collections;
-using System.IO;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -142,42 +141,6 @@ namespace Roguelite.Tests
             Assert.AreEqual(1f, Time.timeScale);
             Assert.AreEqual(2, director.WaveNumber);
             Assert.IsTrue(director.WaveInProgress);
-        }
-
-        /// <summary>Not a real test: plays a few seconds of wave 3 and saves Screenshots/gameplay.png. Run by name.</summary>
-        [UnityTest, Explicit]
-        public IEnumerator CaptureGameplayScreenshot()
-        {
-            playerHealth.IsInvulnerable = true;
-            player.enabled = false;
-            director.StopAllCoroutines();
-            Spawn("Enemy_Tank", new Vector3(-8f, 0f, 3f));
-            for (int i = 0; i < 6; i++) Spawn("Enemy_Chaser", new Vector3(10f, 0f, -6f + i * 2f));
-            for (int i = 0; i < 3; i++) Spawn("Enemy_Ranged", new Vector3(-10f + i * 4f, 0f, -11f));
-            var weapon = player.GetComponent<Weapon>();
-            var stats = player.GetComponent<PlayerStats>();
-            stats.Apply(StatType.ExtraProjectiles, 2f);
-
-            for (float t = 0; t < 1.6f; t += Time.deltaTime)
-            {
-                var target = Enemy.Active.Count > 0 ? Enemy.Active[0].transform.position : Vector3.forward;
-                var dir = target - player.transform.position; dir.y = 0;
-                player.transform.rotation = Quaternion.LookRotation(dir);
-                weapon.TryFire();
-                yield return null;
-            }
-
-            var cam = Camera.main;
-            var rt = new RenderTexture(1280, 720, 24);
-            cam.targetTexture = rt;
-            cam.Render();
-            RenderTexture.active = rt;
-            var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
-            tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
-            cam.targetTexture = null;
-            RenderTexture.active = null;
-            Directory.CreateDirectory("Screenshots");
-            File.WriteAllBytes("Screenshots/gameplay.png", tex.EncodeToPNG());
         }
     }
 }

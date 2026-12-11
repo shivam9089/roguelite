@@ -6,6 +6,8 @@ namespace Roguelite
     public class Projectile : MonoBehaviour
     {
         [SerializeField] float lifetime = 1.5f;
+        [Tooltip("Push speed applied to enemies on hit.")]
+        [SerializeField] float knockback = 6f;
 
         Poolable poolable;
         Team team;
@@ -37,6 +39,7 @@ namespace Roguelite
             {
                 if (target.Team == team) return;
                 target.TakeDamage(damage);
+                if (target.TryGetComponent(out Enemy enemy)) enemy.ApplyKnockback(transform.forward * knockback);
                 if (pierceRemaining-- > 0) return; // keep flying through
             }
             poolable.Release();

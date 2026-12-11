@@ -7,6 +7,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.UIElements;
 using Object = UnityEngine.Object;
 
@@ -33,6 +34,8 @@ namespace Roguelite.EditorTools
         public const string MenuScenePath = ScenesDir + "/MainMenu.unity";
         const string PanelSettingsPath = UiDir + "/PanelSettings.asset";
         const string SoundLibraryPath = DataDir + "/SoundLibrary.asset";
+        const string PostProcessPath = Root + "/Settings/PostProcess.asset";
+        const string ToonShader = "Roguelite/ToonLit";
         const string NavMeshPath = ScenesDir + "/Arena_NavMesh.asset";
         const string WavesPath = DataDir + "/WaveSequence.asset";
         const float ArenaHalfSize = 15f;
@@ -55,7 +58,7 @@ namespace Roguelite.EditorTools
 
         static void Build(bool forceAll)
         {
-            foreach (var dir in new[] { MaterialsDir, PrefabsDir, ScenesDir, UpgradesDir })
+            foreach (var dir in new[] { MaterialsDir, PrefabsDir, ScenesDir, UpgradesDir, Root + "/Settings" })
                 Directory.CreateDirectory(dir);
             AssetDatabase.Refresh();
 
@@ -69,10 +72,15 @@ namespace Roguelite.EditorTools
             CreateMaterial("Enemy_Tank", new Color(0.95f, 0.55f, 0.15f), forceAll);
             CreateMaterial("Bullet", new Color(1f, 0.85f, 0.3f), forceAll, emission: new Color(4f, 3f, 0.8f));
             CreateMaterial("EnemyBullet", new Color(0.9f, 0.3f, 1f), forceAll, emission: new Color(3f, 0.6f, 4f));
+            CreateParticleMaterial(forceAll);
 
             // ---------- Prefabs ----------
             if (forceAll || !PrefabExists("Bullet")) BuildBulletPrefab("Bullet", Mat("Bullet"), 0.3f);
             if (forceAll || !PrefabExists("EnemyBullet")) BuildBulletPrefab("EnemyBullet", Mat("EnemyBullet"), 0.45f);
+            if (forceAll || !PrefabExists("FX_HitSpark"))
+                BuildEffectPrefab("FX_HitSpark", count: 6, speed: (3f, 7f), size: (0.06f, 0.14f), lifetime: (0.12f, 0.25f), gravity: 0f);
+            if (forceAll || !PrefabExists("FX_DeathBurst"))
+                BuildEffectPrefab("FX_DeathBurst", count: 22, speed: (4f, 10f), size: (0.15f, 0.35f), lifetime: (0.4f, 0.8f), gravity: 2f);
 
             if (forceAll || !PrefabExists("Enemy_Chaser"))
                 BuildEnemyPrefab(new EnemySpec("Enemy_Chaser", Mat("Enemy_Chaser")) { Health = 30f, Speed = 3.8f, ContactDamage = 10f });
@@ -101,6 +109,8 @@ namespace Roguelite.EditorTools
             if (forceAll || panelSettings == null) panelSettings = CreatePanelSettings();
             var soundLibrary = AssetDatabase.LoadAssetAtPath<SoundLibrary>(SoundLibraryPath);
             if (forceAll || soundLibrary == null) soundLibrary = CreateSoundLibrary();
+            var postProcess = AssetDatabase.LoadAssetAtPath<VolumeProfile>(PostProcessPath);
+            if (forceAll || postProcess == null) postProcess = CreatePostProcessProfile();
 
             // ---------- Scene ----------
             var light = new GameObject("Directional Light").AddComponent<Light>();
@@ -119,6 +129,7 @@ namespace Roguelite.EditorTools
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.07f, 0.08f, 0.1f);
             camGo.AddComponent<AudioListener>();
+            camGo.AddComponent<UniversalAdditionalCameraData>().renderPostProcessing = true;
             var camOffset = new Vector3(0f, 18f, -10f);
             camGo.transform.position = camOffset;
             camGo.transform.rotation = Quaternion.LookRotation(-camOffset);
@@ -154,11 +165,21 @@ namespace Roguelite.EditorTools
             Set(gameAudio, "player", playerController);
             CreateAudioManager(soundLibrary);
 
+            var volume = new GameObject("Post Process Volume").AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.sharedProfile = postProcess;
+
+            var feel = game.AddComponent<GameFeel>();
+            Set(feel, "hitSparkPrefab", LoadPrefab("FX_HitSpark"));
+            Set(feel, "deathBurstPrefab", LoadPrefab("FX_DeathBurst"));
+            Set(feel, "postProcessVolume", volume);
+
             var hud = CreateUIDocument("HUD", panelSettings, $"{UiDir}/Game.uxml").AddComponent<GameHud>();
             Set(hud, "session", session);
             Set(hud, "waveDirector", director);
             Set(hud, "upgradeSystem", upgradeSystem);
             Set(hud, "player", playerController);
+            hud.gameObject.AddComponent<DamageNumbers>();
 
             BakeNavMesh(arena);
 
@@ -362,6 +383,72 @@ namespace Roguelite.EditorTools
             SavePrefab(go, name);
         }
 
+        static void BuildEffectPrefab(string name, int count, (float min, float max) speed, (float min, float max) size,
+                                      (float min, float max) lifetime, float gravity)
+        {
+            var go = new GameObject(name);
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+            var main = ps.main;
+            main.duration = 0.1f;
+            main.loop = false;
+            main.playOnAwake = false;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(lifetime.min, lifetime.max);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(speed.min, speed.max);
+            main.startSize = new ParticleSystem.MinMaxCurve(size.min, size.max);
+            main.startRotation3D = true;
+            main.startRotationX = main.startRotationY = main.startRotationZ = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            main.gravityModifier = gravity;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.maxParticles = count * 2;
+
+            var emission = ps.emission;
+            emission.rateOverTime = 0f;
+            emission.SetBursts(new[] { new ParticleSystem.Burst(0f, (short)count) });
+
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            shape.radius = 0.3f;
+
+            var sizeOverLifetime = ps.sizeOverLifetime;
+            sizeOverLifetime.enabled = true;
+            sizeOverLifetime.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0f));
+
+            var renderer = go.GetComponent<ParticleSystemRenderer>();
+            renderer.renderMode = ParticleSystemRenderMode.Mesh;
+            renderer.mesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+            renderer.sharedMaterial = Mat("Particle");
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+
+            go.AddComponent<Poolable>();
+            go.AddComponent<PooledEffect>();
+            SavePrefab(go, name);
+        }
+
+        static VolumeProfile CreatePostProcessProfile()
+        {
+            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            var bloom = profile.Add<Bloom>(true);
+            bloom.threshold.Override(1f);
+            bloom.intensity.Override(1.2f);
+            bloom.scatter.Override(0.6f);
+            var vignette = profile.Add<Vignette>(true);
+            vignette.intensity.Override(0.28f);
+            vignette.smoothness.Override(0.45f);
+            vignette.color.Override(Color.black);
+            var tonemapping = profile.Add<Tonemapping>(true);
+            tonemapping.mode.Override(TonemappingMode.Neutral);
+            var color = profile.Add<ColorAdjustments>(true);
+            color.saturation.Override(12f);
+            color.contrast.Override(8f);
+
+            SaveAsset(profile, PostProcessPath);
+            foreach (var component in profile.components) AssetDatabase.AddObjectToAsset(component, profile); // sub-assets must be saved explicitly
+            AssetDatabase.SaveAssets();
+            return profile;
+        }
+
         // ---------------------------------------------------------------- Data
 
         static WaveSequence CreateWaveSequence()
@@ -500,22 +587,34 @@ namespace Roguelite.EditorTools
         static void CreateMaterial(string name, Color color, bool force, Color? emission = null)
         {
             string path = $"{MaterialsDir}/{name}.mat";
+            var shader = Shader.Find(ToonShader) ?? throw new InvalidOperationException($"Shader '{ToonShader}' not found");
             var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (mat != null && !force) return;
+            if (mat != null && !force)
+            {
+                // Migrate existing materials to the toon shader; property names match, so colours carry over.
+                if (mat.shader != shader) { mat.shader = shader; EditorUtility.SetDirty(mat); }
+                return;
+            }
             if (mat == null)
             {
-                mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                mat = new Material(shader);
                 AssetDatabase.CreateAsset(mat, path);
             }
+            mat.shader = shader;
             mat.SetColor("_BaseColor", color);
-            mat.SetFloat("_Smoothness", 0.3f);
-            if (emission.HasValue)
-            {
-                mat.EnableKeyword("_EMISSION");
-                mat.SetColor("_EmissionColor", emission.Value);
-                mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
-            }
+            mat.SetColor("_EmissionColor", emission ?? Color.black);
+            mat.enableInstancing = true;
             EditorUtility.SetDirty(mat);
+        }
+
+        static void CreateParticleMaterial(bool force)
+        {
+            const string path = MaterialsDir + "/Particle.mat";
+            if (!force && AssetDatabase.LoadAssetAtPath<Material>(path) != null) return;
+            // Unlit particle shader multiplies by vertex colour, so each burst is tinted via startColor.
+            var mat = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
+            mat.SetColor("_BaseColor", Color.white);
+            SaveAsset(mat, path);
         }
 
         /// <summary>Assigns a serialized (possibly private) field, the code equivalent of dragging in the Inspector.</summary>

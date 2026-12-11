@@ -2,42 +2,47 @@ using UnityEngine;
 
 namespace Roguelite
 {
-    /// <summary>Flashes all child renderers white when the attached Health is damaged.</summary>
+    /// <summary>
+    /// Drives the ToonLit shader's _FlashAmount on all child renderers when Health is damaged,
+    /// fading out smoothly. Uses a MaterialPropertyBlock so materials aren't duplicated.
+    /// </summary>
     [RequireComponent(typeof(Health))]
     public class HitFlash : MonoBehaviour
     {
-        static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        static readonly int FlashAmountId = Shader.PropertyToID("_FlashAmount");
 
-        [SerializeField] Color flashColor = Color.white;
-        [SerializeField] float duration = 0.08f;
+        [SerializeField] float duration = 0.12f;
 
         Renderer[] renderers;
         MaterialPropertyBlock block;
-        float flashUntil;
-        bool flashing;
+        float amount;
+
+        public float CurrentAmount => amount;
 
         void Awake()
         {
             renderers = GetComponentsInChildren<Renderer>();
             block = new MaterialPropertyBlock();
-            GetComponent<Health>().Damaged += _ => { flashUntil = Time.time + duration; SetFlash(true); };
+            GetComponent<Health>().Damaged += _ => amount = 1f;
         }
 
-        void OnDisable() => SetFlash(false);
+        void OnDisable()
+        {
+            amount = 0f;
+            Apply();
+        }
 
         void Update()
         {
-            if (flashing && Time.time >= flashUntil) SetFlash(false);
+            if (amount <= 0f) return;
+            amount = Mathf.Max(0f, amount - Time.deltaTime / duration);
+            Apply();
         }
 
-        void SetFlash(bool on)
+        void Apply()
         {
-            flashing = on;
-            foreach (var r in renderers)
-            {
-                if (on) { block.SetColor(BaseColorId, flashColor); r.SetPropertyBlock(block); }
-                else r.SetPropertyBlock(null);
-            }
+            block.SetFloat(FlashAmountId, amount);
+            foreach (var r in renderers) r.SetPropertyBlock(block);
         }
     }
 }

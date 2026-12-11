@@ -73,3 +73,14 @@
 .new-best { font-size: 34px; -unity-font-style: bold; color: rgb(255, 205, 80); margin-bottom: 12px; }
 .stats-line { font-size: 26px; color: rgb(220, 226, 240); margin-bottom: 6px; -unity-text-align: middle-center; }
 .best-line { font-size: 22px; color: rgb(150, 160, 185); margin-bottom: 24px; -unity-text-align: middle-center; }
+
+/* ---------- Damage numbers ---------- */
+.damage-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.damage-number {
+    position: absolute; translate: -50% -50%;
+    font-size: 30px; -unity-font-style: bold; color: rgb(255, 240, 200);
+    /* A hard drop shadow keeps numbers readable on any background and is cheaper than an outline. */
+    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.9);
+}
+.damage-number--player { color: rgb(255, 80, 90); font-size: 36px; }
+.volume-row > Toggle { margin-left: auto; }

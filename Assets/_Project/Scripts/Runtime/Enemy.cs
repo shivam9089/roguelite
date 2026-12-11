@@ -42,6 +42,7 @@ namespace Roguelite
         public NavMeshAgent Agent => agent;
 
         Health health, target;
+        Vector3 knockbackVelocity;
         NavMeshAgent agent;
         Poolable poolable;
         float nextRepathTime;
@@ -58,6 +59,7 @@ namespace Roguelite
 
         void OnEnable()
         {
+            knockbackVelocity = Vector3.zero;
             Active.Add(this);
             CurrentState = State.Idle;
         }
@@ -66,6 +68,13 @@ namespace Roguelite
         {
             Active.Remove(this);
             target = null;
+        }
+
+        /// <summary>Push the enemy along the NavMesh. Heavier enemies (more max HP) are pushed less.</summary>
+        public void ApplyKnockback(Vector3 velocity)
+        {
+            velocity.y = 0f;
+            knockbackVelocity += velocity * (30f / Mathf.Max(30f, health.Max));
         }
 
         public void Init(Health player, float healthMultiplier = 1f)
@@ -79,6 +88,12 @@ namespace Roguelite
 
         void Update()
         {
+            if (knockbackVelocity.sqrMagnitude > 0.01f && agent.isOnNavMesh)
+            {
+                agent.Move(knockbackVelocity * Time.deltaTime); // Move() stays on the NavMesh, so no pushing through walls
+                knockbackVelocity = Vector3.MoveTowards(knockbackVelocity, Vector3.zero, 40f * Time.deltaTime);
+            }
+
             if (target == null || target.IsDead)
             {
                 SetState(State.Idle);

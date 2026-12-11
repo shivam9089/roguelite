@@ -59,6 +59,17 @@ namespace Roguelite.Tests
         }
 
         [Test]
+        public void OldSaveWithoutNewFields_KeepsNewFieldDefaults()
+        {
+            // A save written before screenShake existed must load with the setting ON, not false.
+            File.WriteAllText(path, "{\"version\":1,\"bestWave\":5,\"totalRuns\":3}");
+            SaveSystem.Reload();
+            Assert.AreEqual(5, SaveSystem.Data.bestWave);
+            Assert.IsTrue(SaveSystem.Data.screenShake);
+            Assert.AreEqual(0.8f, SaveSystem.Data.masterVolume);
+        }
+
+        [Test]
         public void CorruptFile_IsBackedUp_AndDefaultsUsed()
         {
             File.WriteAllText(path, "{ this is not json");
