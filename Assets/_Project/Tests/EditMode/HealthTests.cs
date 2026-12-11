@@ -37,6 +37,15 @@ namespace Roguelite.Tests
         }
 
         [Test]
+        public void DamagedEvent_ReportsEffectiveDamage_NotOverkill()
+        {
+            float reported = 0f;
+            health.Damaged += amount => reported = amount;
+            health.TakeDamage(9999f);
+            Assert.AreEqual(30f, reported);
+        }
+
+        [Test]
         public void Invulnerable_IgnoresDamage()
         {
             health.IsInvulnerable = true;

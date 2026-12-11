@@ -25,3 +25,6 @@
 crashlytics-build.properties
 /TestResults*.xml
 /Screenshots/
+
+# Burst output from WebGL builds
+/Data/

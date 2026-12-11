@@ -21,6 +21,10 @@ namespace Roguelite
         Label healthText, waveLabel, killsLabel, timeLabel, waveBanner, waveBannerSub, gameOverStats, gameOverBest, newBestLabel;
         Slider volumeSlider;
 
+        // Last values written to labels: text is only rebuilt when something changes, so the HUD
+        // doesn't allocate new strings every frame (steady-state GC allocations cause hitches).
+        int shownHp = -1, shownMaxHp = -1, shownWave = -1, shownKills = -1, shownSeconds = -1, shownCountdown = -1;
+
         public VisualElement Root => root;
 
         void Start()
@@ -86,23 +90,46 @@ namespace Roguelite
             float hpPercent = playerHealth.Max > 0f ? playerHealth.Current / playerHealth.Max : 0f;
             healthFill.style.width = Length.Percent(hpPercent * 100f);
             healthFill.EnableInClassList("health-fill--low", hpPercent < 0.3f);
-            healthText.text = $"{Mathf.CeilToInt(playerHealth.Current)} / {Mathf.CeilToInt(playerHealth.Max)}";
+            int hp = Mathf.CeilToInt(playerHealth.Current), maxHp = Mathf.CeilToInt(playerHealth.Max);
+            if (hp != shownHp || maxHp != shownMaxHp)
+            {
+                shownHp = hp;
+                shownMaxHp = maxHp;
+                healthText.text = $"{hp} / {maxHp}";
+            }
 
             float dashReady = player.DashCooldownTotal > 0f ? 1f - player.DashCooldownRemaining / player.DashCooldownTotal : 1f;
             dashFill.style.width = Length.Percent(dashReady * 100f);
             dashFill.EnableInClassList("dash-fill--ready", dashReady >= 1f);
 
-            waveLabel.text = $"WAVE {waveDirector.WaveNumber}";
-            killsLabel.text = $"{session.Kills} kills";
-            timeLabel.text = FormatTime(session.TimeSurvived);
+            if (waveDirector.WaveNumber != shownWave)
+            {
+                shownWave = waveDirector.WaveNumber;
+                waveLabel.text = $"WAVE {shownWave}";
+            }
+            if (session.Kills != shownKills)
+            {
+                shownKills = session.Kills;
+                killsLabel.text = $"{shownKills} kills";
+            }
+            if ((int)session.TimeSurvived != shownSeconds)
+            {
+                shownSeconds = (int)session.TimeSurvived;
+                timeLabel.text = FormatTime(shownSeconds);
+            }
 
             bool showBanner = waveDirector.IntermissionRemaining > 0f && !session.IsGameOver;
             SetVisible(waveBanner, showBanner);
             SetVisible(waveBannerSub, showBanner);
-            if (showBanner)
+            int countdownTenths = showBanner ? Mathf.CeilToInt(waveDirector.IntermissionRemaining * 10f) : -1;
+            if (countdownTenths != shownCountdown)
             {
-                waveBanner.text = $"WAVE {waveDirector.WaveNumber}";
-                waveBannerSub.text = $"starting in {waveDirector.IntermissionRemaining:0.0}";
+                shownCountdown = countdownTenths;
+                if (showBanner)
+                {
+                    waveBanner.text = $"WAVE {waveDirector.WaveNumber}";
+                    waveBannerSub.text = $"starting in {countdownTenths / 10}.{countdownTenths % 10}";
+                }
             }
 
             if (upgradeSystem.IsOffering && Keyboard.current != null)

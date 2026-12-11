@@ -60,9 +60,10 @@ namespace Roguelite
             if (Time.time < lastHitTime + invulnerableTime) return false;
 
             lastHitTime = Time.time;
-            Current = Mathf.Max(0f, Current - amount);
-            Damaged?.Invoke(amount);
-            AnyDamaged?.Invoke(this, amount);
+            float applied = Mathf.Min(amount, Current); // report effective damage, not overkill
+            Current -= applied;
+            Damaged?.Invoke(applied);
+            AnyDamaged?.Invoke(this, applied);
             if (IsDead) Died?.Invoke(this);
             return true;
         }

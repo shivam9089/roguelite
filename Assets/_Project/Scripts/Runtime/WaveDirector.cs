@@ -71,13 +71,14 @@ namespace Roguelite
 
         IEnumerator SpawnGroupRoutine(SpawnGroup group, int count, float healthMultiplier)
         {
-            if (group.delay > 0f) yield return new WaitForSeconds(group.delay);
+            for (float t = 0f; t < group.delay; t += Time.deltaTime) yield return null; // no WaitForSeconds garbage
             for (int i = 0; i < count; i++)
             {
                 var enemy = PoolRegistry.Spawn<Enemy>(group.enemyPrefab, FindSpawnPoint(), Quaternion.identity);
                 enemy.Init(player, healthMultiplier);
                 spawnsPending--;
-                if (i < count - 1) yield return new WaitForSeconds(group.interval);
+                if (i < count - 1)
+                    for (float t = 0f; t < group.interval; t += Time.deltaTime) yield return null;
             }
         }
 

@@ -20,7 +20,10 @@ namespace Roguelite
         }
 
         readonly List<Number> active = new();
-        readonly Stack<Label> free = new();
+        readonly Stack<Number> free = new();
+
+        // Damage values repeat constantly; caching their strings avoids an allocation per hit.
+        static readonly Dictionary<int, string> TextCache = new();
         VisualElement layer;
         Camera cam;
 
@@ -41,14 +44,18 @@ namespace Roguelite
             if (layer == null) return;
             if (active.Count >= maxNumbers) Recycle(0);
 
-            var label = free.Count > 0 ? free.Pop() : CreateLabel();
-            label.text = Mathf.RoundToInt(amount).ToString();
-            label.EnableInClassList("damage-number--player", health.Team == Team.Player);
-            label.style.display = DisplayStyle.Flex;
+            var number = free.Count > 0 ? free.Pop() : new Number { Label = CreateLabel() };
+            int value = Mathf.RoundToInt(amount);
+            if (!TextCache.TryGetValue(value, out string text)) TextCache[value] = text = value.ToString();
+            number.Label.text = text;
+            number.Label.EnableInClassList("damage-number--player", health.Team == Team.Player);
+            number.Label.style.display = DisplayStyle.Flex;
 
             // Small random spread so rapid hits don't stack on one pixel.
-            var jitter = new Vector3(Random.Range(-0.4f, 0.4f), 0f, Random.Range(-0.2f, 0.2f));
-            active.Add(new Number { Label = label, WorldPosition = health.transform.position + Vector3.up * 2.2f + jitter });
+            var jitter = new Vector3(Random.Range(-0.6f, 0.6f), 0f, Random.Range(-0.3f, 0.3f));
+            number.WorldPosition = health.transform.position + Vector3.up * 2.2f + jitter;
+            number.Age = 0f;
+            active.Add(number);
         }
 
         Label CreateLabel()
@@ -83,9 +90,9 @@ namespace Roguelite
 
         void Recycle(int index)
         {
-            var label = active[index].Label;
-            label.style.display = DisplayStyle.None;
-            free.Push(label);
+            var number = active[index];
+            number.Label.style.display = DisplayStyle.None;
+            free.Push(number);
             active.RemoveAt(index);
         }
 

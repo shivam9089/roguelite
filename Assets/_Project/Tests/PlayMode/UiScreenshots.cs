@@ -1,5 +1,4 @@
 using System.Collections;
-using System.IO;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -17,43 +16,15 @@ namespace Roguelite.Tests
         [TearDown]
         public void RestoreTime() => Time.timeScale = 1f;
 
-        static RenderTexture target;
-
-        /// <summary>
-        /// Route camera + UI into one RenderTexture (UI Toolkit normally draws straight to the screen).
-        /// Must run right after a scene loads: switching panels mid-game, with labels changing, scrambles text.
-        /// </summary>
-        static void RouteToTexture()
-        {
-#if UNITY_EDITOR
-            UnityEditor.ShaderUtil.allowAsyncCompilation = false; // avoid placeholder shaders in the capture
-#endif
-            target = new RenderTexture(Width, Height, 24);
-            Camera.main.targetTexture = target;
-            foreach (var doc in Object.FindObjectsByType<UIDocument>(FindObjectsSortMode.None))
-            {
-                var settings = Object.Instantiate(doc.panelSettings); // copy so the asset isn't modified
-                settings.targetTexture = target;
-                settings.clearColor = false;
-                doc.panelSettings = settings;
-            }
-        }
+        static void RouteToTexture() => CaptureUtil.RouteToTexture(Width, Height);
 
         static IEnumerator Capture(string file)
         {
-            // Batch mode has no real frame presentation (WaitForEndOfFrame never fires), so render the
-            // camera explicitly, then let the UI panels repaint over it.
             Camera.main.Render();
             yield return null;
             Camera.main.Render();
             yield return null;
-
-            RenderTexture.active = target;
-            var tex = new Texture2D(Width, Height, TextureFormat.RGB24, false);
-            tex.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
-            RenderTexture.active = null;
-            Directory.CreateDirectory("Screenshots");
-            File.WriteAllBytes($"Screenshots/{file}.png", tex.EncodeToPNG());
+            CaptureUtil.Save($"Screenshots/{file}.png");
         }
 
         static Poolable LoadPrefab(string name)
