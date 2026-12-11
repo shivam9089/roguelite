@@ -1,0 +1,7 @@
+{
+  "name": "Roguelite.Editor",
+  "rootNamespace": "Roguelite.EditorTools",
+  "references": ["Roguelite.Runtime"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": false
+}

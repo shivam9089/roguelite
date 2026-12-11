@@ -1,0 +1,6 @@
+{
+  "name": "Roguelite.Runtime",
+  "rootNamespace": "Roguelite",
+  "references": ["Unity.InputSystem"],
+  "autoReferenced": true
+}
